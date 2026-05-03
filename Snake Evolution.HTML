@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, touch-action=manipulation">
+  <title>🐍 Snake Evolution | Game Menu</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1a1e2b 0%, #2a2f3f 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      margin: 0;
+      user-select: none;
+    }
+
+    .game-wrapper {
+      background: #0f1219;
+      border-radius: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 255, 255, 0.05);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      max-width: 520px;
+      width: fit-content;
+      position: relative;
+    }
+
+    .main-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      padding: 20px 10px;
+    }
+
+    .menu-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #4CAF50, #81C784);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      letter-spacing: 2px;
+      animation: titleGlow 2s ease-in-out infinite alternate;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #81C784;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: -18px;
+      opacity: 0.7;
+    }
+
+    @keyframes titleGlow {
+      from { filter: drop-shadow(0 0 10px rgba(76,175,80,0.3)); }
+      to { filter: drop-shadow(0 0 25px rgba(76,175,80,0.6)); }
+    }
+
+    .snake-icon {
+      font-size: 4rem;
+      animation: snakeMove 2s ease-in-out infinite;
+    }
+
+    @keyframes snakeMove {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-10px) rotate(-5deg); }
+      75% { transform: translateY(5px) rotate(5deg); }
+    }
+
+    .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .menu-btn {
+      background: #1e2333;
+      border: 2px solid #2b3145;
+      color: #e0e8ff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 14px 24px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .menu-btn:hover {
+      background: #2b3145;
+      border-color: #4CAF50;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(76,175,80,0.2);
+    }
+
+    .menu-btn:active {
+      transform: translateY(1px);
+    }
+
+    .menu-btn.primary {
+      background: linear-gradient(135deg, #4CAF50, #2E7D32);
+      border-color: #4CAF50;
+      color: white;
+      font-size: 1.3rem;
+      padding: 18px 24px;
+    }
+
+    .menu-btn.primary:hover {
+      box-shadow: 0 8px 30px rgba(76,175,80,0.4);
+    }
+
+    .menu-btn.demon-btn {
+      background: linear-gradient(135deg, #8b0000, #cc0000);
+      border-color: #ff4444;
+      animation: demonGlow 1.5s infinite alternate;
+    }
+
+    @keyframes demonGlow {
+      from { box-shadow: 0 0 15px rgba(255,0,0,0.3); }
+      to { box-shadow: 0 0 30px rgba(255,0,0,0.6); }
+    }
+
+    .menu-btn.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: grayscale(50%);
+    }
+
+    .menu-btn.locked:hover {
+      transform: none;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      border-color: #2b3145;
+    }
+
+    .menu-btn.logout-btn {
+      background: linear-gradient(135deg, #dc3545, #c82333);
+      border-color: #dc3545;
+      color: white;
+    }
+
+    /* Language selector */
+    .lang-selector {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 10;
+      display: flex;
+      gap: 5px;
+    }
+
+    .lang-btn {
+      background: #1e2333;
+      border: 2px solid #2b3145;
+      color: #b9c6e0;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: #4CAF50;
+      border-color: #4CAF50;
+      color: white;
+    }
+
+    .lang-btn:hover {
+      border-color: #4CAF50;
+      color: #e0e8ff;
+    }
+
+    /* Баланс коинов */
+    .coins-display {
+      background: linear-gradient(135deg, #ffd700, #ff8f00);
+      color: #000;
+      font-weight: 800;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .coins-display-inline {
+      background: #2b3145;
+      color: #ffd700;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+
+    .coins-display-inline span {
+      color: #ffd700;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* Стили для формы логина */
+    .auth-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      max-width: 300px;
+      padding: 20px 10px;
+    }
+
+    .auth-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #e0e8ff;
+      text-align: center;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-group label {
+      color: #b9c6e0;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .input-group input {
+      background: #1e2333;
+      border: 2px solid #2b3145;
+      color: #e0e8ff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input:focus {
+      border-color: #4CAF50;
+      box-shadow: 0 0 15px rgba(76, 175, 80, 0.2);
+    }
+
+    .error-message {
+      color: #ff4444;
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .success-message {
+      color: #4CAF50;
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #1e2333;
+      padding: 8px 16px;
+      border-radius: 20px;
+      color: #4CAF50;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* Магазин цветов */
+    .shop-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 100%;
+      max-width: 350px;
+    }
+
+    .shop-item {
+      background: #1e2333;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 2px solid #2b3145;
+      transition: all 0.3s ease;
+    }
+
+    .shop-item:hover {
+      border-color: #4CAF50;
+      background: #262e42;
+    }
+
+    .shop-item.owned {
+      border-color: #4CAF50;
+      background: #1a2e1a;
+    }
+
+    .shop-item.equipped {
+      border-color: #ffd700;
+      background: #2a2a1a;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+    }
+
+    .shop-color-preview {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #2b3145;
+      flex-shrink: 0;
+    }
+
+    .shop-item-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .shop-item-name {
+      color: #e0e8ff;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .shop-item-price {
+      color: #ffd700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .shop-item-status {
+      color: #4CAF50;
+      font-size: 0.8rem;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, #ffd700, #ff8f00);
+      border: none;
+      color: #000;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 10px rgba(255, 215, 0, 0.3);
+    }
+
+    .buy-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5);
+    }
+
+    .buy-btn:active {
+      transform: scale(0.95);
+    }
+
+    .buy-btn.equip-btn {
+      background: linear-gradient(135deg, #4CAF50, #2E7D32);
+      color: white;
+      box-shadow: 0 3px 10px rgba(76, 175, 80, 0.3);
+    }
+
+    .buy-btn.equipped-btn {
+      background: #2b3145;
+      color: #ffd700;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .buy-btn.locked-btn {
+      background: #444;
+      color: #888;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Игровой интерфейс */
+    .game-ui {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .game-ui.active {
+      display: flex;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      background: #1e2333;
+      border-radius: 20px;
+      padding: 10px 16px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.5);
+      color: #eef5ff;
+      font-weight: 600;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .score-box, .best-box, .level-box, .coins-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #2b3145;
+      padding: 5px 14px;
+      border-radius: 40px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      font-size: 0.85rem;
+    }
+
+    .score-box span, .best-box span, .level-box span, .coins-box span {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    .score-box span { color: #ffd966; }
+    .best-box span { color: #ffb347; }
+    .level-box span { color: #a0d2f0; }
+    .coins-box span { color: #ffd700; }
+
+    canvas {
+      display: block;
+      border-radius: 24px;
+      background: #141822;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 12px 30px rgba(0, 0, 0, 0.7);
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      image-rendering: crisp-edges;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .arrow-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(3, 52px);
+      gap: 7px;
+      justify-content: center;
+    }
+
+    .arrow-btn {
+      background: #262e42;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e0e8ff;
+      box-shadow: 0 5px 0 #0f121c, 0 8px 18px rgba(0,0,0,0.5);
+      transition: all 0.08s ease;
+      cursor: pointer;
+      touch-action: manipulation;
+      font-weight: bold;
+    }
+
+    .arrow-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0f121c, 0 6px 12px rgba(0,0,0,0.6);
+      background: #3f4a6b;
+      color: white;
+    }
+
+    .empty-cell {
+      pointer-events: none;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .btn {
+      background: #2f3b5c;
+      border: none;
+      color: white;
+      font-weight: bold;
+      padding: 12px 20px;
+      border-radius: 40px;
+      font-size: 0.95rem;
+      letter-spacing: 0.8px;
+      background: #3b4b6b;
+      box-shadow: 0 5px 0 #1a1f2e, 0 8px 20px rgba(0,0,0,0.5);
+      cursor: pointer;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1a1f2e, 0 6px 14px rgba(0,0,0,0.6);
+      background: #52658f;
+    }
+
+    .status-message {
+      color: #b9c6e0;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #262e42;
+      border: none;
+      color: #b9c6e0;
+      font-size: 1.2rem;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 5;
+    }
+
+    .back-btn:hover {
+      background: #3b4b6b;
+      color: white;
+    }
+
+    .pause-overlay {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 15, 25, 0.85);
+      border-radius: 28px;
+      justify-content: center;
+      align-items: center;
+      z-index: 10;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .pause-overlay.active {
+      display: flex;
+    }
+
+    .pause-title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: white;
+      text-shadow: 0 0 20px rgba(255,255,255,0.3);
+    }
+
+    .pause-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .records-menu {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      width: 100%;
+      padding: 10px;
+    }
+
+    .records-menu.active {
+      display: flex;
+    }
+
+    .records-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #ffd966;
+    }
+
+    .records-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e2333;
+      padding: 10px 16px;
+      border-radius: 12px;
+      color: #e0e8ff;
+      font-weight: 600;
+    }
+
+    .record-item .level-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .record-item .record-score {
+      color: #ffd966;
+      font-size: 1.2rem;
+    }
+
+    @media (max-width: 500px) {
+      .game-wrapper { padding: 14px; }
+      .menu-title { font-size: 1.8rem; }
+      .arrow-btn { font-size: 1.4rem; }
+      .arrow-panel {
+        grid-template-columns: repeat(3, 42px);
+        grid-template-rows: repeat(3, 42px);
+        gap: 5px;
+      }
+      .btn { padding: 10px 16px; font-size: 0.85rem; }
+      .menu-btn { padding: 12px 18px; font-size: 0.95rem; }
+      .lang-selector { top: 10px; right: 10px; }
+      .lang-btn { padding: 4px 8px; font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-wrapper" id="gameWrapper">
+  <button class="back-btn" id="backBtn" style="display:none;">← <span data-i18n="backToMenu">Меню</span></button>
+
+  <!-- Language Selector -->
+  <div class="lang-selector">
+    <button class="lang-btn active" data-lang="ru">🇷🇺 RU</button>
+    <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
+  </div>
+
+  <!-- ГЛАВНОЕ МЕНЮ -->
+  <div class="main-menu" id="mainMenu">
+    <div class="snake-icon">🐍</div>
+    <div class="menu-title">SNAKE EVOLUTION</div>
+    <div class="subtitle" data-i18n="evolution">Эволюция змейки</div>
+    
+    <!-- Информация о пользователе -->
+    <div class="user-info" id="userInfoDisplay" style="display:none;">
+      👤 <span id="displayUsername"></span>
+    </div>
+    
+    <div class="coins-display" id="menuCoinsDisplay">
+      🍎 <span id="menuCoins">0</span> <span data-i18n="coins">коинов</span>
+    </div>
+    <div class="menu-buttons">
+      <button class="menu-btn primary" id="playBtn">
+        ▶ <span data-i18n="play">Играть</span>
+      </button>
+      <button class="menu-btn" id="levelSelectBtn">
+        🎮 <span data-i18n="levelSelect">Выбор уровня</span>
+      </button>
+      <button class="menu-btn" id="shopBtn">
+        🛒 <span data-i18n="shop">Магазин цветов</span>
+      </button>
+      <button class="menu-btn" id="recordsBtn">
+        🏆 <span data-i18n="records">Рекорды</span>
+      </button>
+      <button class="menu-btn" id="howToPlayBtn">
+        ❓ <span data-i18n="howToPlay">Как играть</span>
+      </button>
+      <button class="menu-btn" id="authBtn">
+        👤 <span data-i18n="auth">Войти / Регистрация</span>
+      </button>
+      <button class="menu-btn logout-btn" id="logoutBtn" style="display:none;">
+        🚪 <span data-i18n="logout">Выйти</span>
+      </button>
+      <button class="menu-btn demon-btn locked" id="demonMenuBtn">
+        👿 <span data-i18n="demonMode">Демон режим</span>
+      </button>
+    </div>
+    <div style="color:#666;font-size:0.75rem;margin-top:10px;" data-i18n="secretCode">v4.0 • Секретный код: DEMON</div>
+  </div>
+
+  <!-- МЕНЮ АВТОРИЗАЦИИ -->
+  <div class="main-menu" id="authMenu" style="display:none;">
+    <div class="auth-title" data-i18n="account">👤 Учётная запись</div>
+    
+    <!-- Форма логина -->
+    <div id="loginForm" class="auth-menu">
+      <div class="input-group">
+        <label data-i18n="username">Имя пользователя</label>
+        <input type="text" id="loginUsername" data-i18n-placeholder="enterUsername" placeholder="Введите имя" maxlength="20" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label data-i18n="password">Пароль</label>
+        <input type="password" id="loginPassword" data-i18n-placeholder="enterPassword" placeholder="Введите пароль" maxlength="30">
+      </div>
+      <div class="error-message" id="loginError"></div>
+      <button class="menu-btn primary" id="loginSubmitBtn">🔑 <span data-i18n="login">Войти</span></button>
+      <button class="menu-btn" id="switchToRegisterBtn">📝 <span data-i18n="createAccount">Создать аккаунт</span></button>
+    </div>
+
+    <!-- Форма регистрации -->
+    <div id="registerForm" class="auth-menu" style="display:none;">
+      <div class="input-group">
+        <label data-i18n="username">Имя пользователя</label>
+        <input type="text" id="registerUsername" data-i18n-placeholder="createUsername" placeholder="Придумайте имя" maxlength="20" autocomplete="off">
+      </div>
+      <div class="input-group">
+        <label data-i18n="password">Пароль</label>
+        <input type="password" id="registerPassword" data-i18n-placeholder="createPassword" placeholder="Придумайте пароль" maxlength="30">
+      </div>
+      <div class="input-group">
+        <label data-i18n="confirmPassword">Подтвердите пароль</label>
+        <input type="password" id="registerConfirmPassword" data-i18n-placeholder="confirmPasswordPlaceholder" placeholder="Повторите пароль" maxlength="30">
+      </div>
+      <div class="error-message" id="registerError"></div>
+      <div class="success-message" id="registerSuccess"></div>
+      <button class="menu-btn primary" id="registerSubmitBtn">📝 <span data-i18n="register">Зарегистрироваться</span></button>
+      <button class="menu-btn" id="switchToLoginBtn">🔑 <span data-i18n="haveAccount">У меня уже есть аккаунт</span></button>
+    </div>
+
+    <button class="menu-btn" id="backFromAuthBtn" style="margin-top:10px;">
+      ← <span data-i18n="back">Назад</span>
+    </button>
+  </div>
+
+  <!-- МЕНЮ ВЫБОРА УРОВНЯ -->
+  <div class="main-menu" id="levelMenu" style="display:none;">
+    <div style="font-size:1.8rem;font-weight:700;color:#e0e8ff;margin-bottom:10px;" data-i18n="levelSelectTitle">🎮 Выбор уровня</div>
+    <div class="menu-buttons">
+      <button class="menu-btn level-select-btn" data-level="easy">
+        🟢 <span data-i18n="easy">Лёгкий</span>
+      </button>
+      <button class="menu-btn level-select-btn" data-level="medium">
+        🟡 <span data-i18n="medium">Средний</span>
+      </button>
+      <button class="menu-btn level-select-btn" data-level="hard">
+        🔴 <span data-i18n="hard">Сложный</span>
+      </button>
+      <button class="menu-btn demon-btn level-select-btn locked" data-level="demon" id="demonLevelBtn">
+        👿 <span data-i18n="demonLocked">Демон (заблокирован)</span>
+      </button>
+    </div>
+    <button class="menu-btn" id="backFromLevelBtn" style="margin-top:10px;">
+      ← <span data-i18n="back">Назад</span>
+    </button>
+  </div>
+
+  <!-- МАГАЗИН ЦВЕТОВ -->
+  <div class="main-menu" id="shopMenu" style="display:none;">
+    <div style="font-size:1.8rem;font-weight:700;color:#e0e8ff;margin-bottom:10px;" data-i18n="colorShop">🛒 Магазин цветов</div>
+    <div class="coins-display" id="shopCoinsDisplay">
+      🍎 <span id="shopCoins">0</span> <span data-i18n="coins">коинов</span>
+    </div>
+    <div class="shop-menu" id="shopItems">
+      <!-- Товары генерируются динамически -->
+    </div>
+    <button class="menu-btn" id="backFromShopBtn">
+      ← <span data-i18n="back">Назад</span>
+    </button>
+  </div>
+
+  <!-- МЕНЮ РЕКОРДОВ -->
+  <div class="records-menu" id="recordsMenu" style="display:none;">
+    <div class="records-title" data-i18n="recordsTitle">🏆 Рекорды</div>
+    <div class="records-list" id="recordsList">
+    </div>
+    <button class="menu-btn" id="backFromRecordsBtn">
+      ← <span data-i18n="back">Назад</span>
+    </button>
+  </div>
+
+  <!-- МЕНЮ "КАК ИГРАТЬ" -->
+  <div class="main-menu" id="howToPlayMenu" style="display:none;">
+    <div style="font-size:1.5rem;font-weight:700;color:#e0e8ff;margin-bottom:10px;" data-i18n="howToPlayTitle">❓ Как играть</div>
+    <div style="color:#b9c6e0;text-align:left;line-height:1.8;max-width:300px;" data-i18n-html="howToPlayContent">
+      <!-- Content will be set by JavaScript -->
+    </div>
+    <button class="menu-btn" id="backFromHowBtn">
+      ← <span data-i18n="back">Назад</span>
+    </button>
+  </div>
+
+  <!-- ИГРОВОЙ ИНТЕРФЕЙС -->
+  <div class="game-ui" id="gameUI">
+    <div class="header">
+      <div class="level-box">
+        🎮 <span id="levelDisplay" data-i18n="easy">Лёгкий</span>
+      </div>
+      <div class="score-box">
+        🍎 <span id="currentScore">0</span>
+      </div>
+      <div class="coins-box">
+        🪙 <span id="gameCoins">0</span>
+      </div>
+      <div class="best-box">
+        🏆 <span id="bestScore">0</span>
+      </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="controls">
+      <div class="arrow-panel">
+        <div class="empty-cell"></div>
+        <button class="arrow-btn" data-dir="up">▲</button>
+        <div class="empty-cell"></div>
+        <button class="arrow-btn" data-dir="left">◀</button>
+        <button class="arrow-btn" id="btnPause" style="font-size:1.2rem;">⏸️</button>
+        <button class="arrow-btn" data-dir="right">▶</button>
+        <div class="empty-cell"></div>
+        <button class="arrow-btn" data-dir="down">▼</button>
+        <div class="empty-cell"></div>
+      </div>
+      <button class="btn" id="newGameBtn">
+        🔄 <span data-i18n="restart">Заново</span>
+      </button>
+    </div>
+    <div class="status-message" id="statusText" data-i18n="gameRunning">▶ Игра идёт...</div>
+  </div>
+
+  <!-- ОВЕРЛЕЙ ПАУЗЫ -->
+  <div class="pause-overlay" id="pauseOverlay">
+    <div class="pause-title" data-i18n="pause">⏸️ ПАУЗА</div>
+    <div class="pause-buttons">
+      <button class="menu-btn" id="resumeBtn">▶ <span data-i18n="resume">Продолжить</span></button>
+      <button class="menu-btn" id="restartBtn">🔄 <span data-i18n="restart">Заново</span></button>
+      <button class="menu-btn" id="toMenuBtn">🏠 <span data-i18n="toMenu">В меню</span></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ----- TRANSLATIONS -----
+    const translations = {
+      ru: {
+        backToMenu: 'Меню',
+        evolution: 'Эволюция змейки',
+        coins: 'коинов',
+        play: 'Играть',
+        levelSelect: 'Выбор уровня',
+        shop: 'Магазин цветов',
+        records: 'Рекорды',
+        howToPlay: 'Как играть',
+        auth: 'Войти / Регистрация',
+        logout: 'Выйти',
+        demonMode: 'Демон режим',
+        secretCode: 'v4.0 • Секретный код: DEMON',
+        account: '👤 Учётная запись',
+        username: 'Имя пользователя',
+        password: 'Пароль',
+        enterUsername: 'Введите имя',
+        enterPassword: 'Введите пароль',
+        createUsername: 'Придумайте имя',
+        createPassword: 'Придумайте пароль',
+        confirmPassword: 'Подтвердите пароль',
+        confirmPasswordPlaceholder: 'Повторите пароль',
+        login: 'Войти',
+        createAccount: 'Создать аккаунт',
+        register: 'Зарегистрироваться',
+        haveAccount: 'У меня уже есть аккаунт',
+        back: 'Назад',
+        levelSelectTitle: '🎮 Выбор уровня',
+        easy: 'Лёгкий',
+        medium: 'Средний',
+        hard: 'Сложный',
+        demonLocked: 'Демон (заблокирован)',
+        demon: 'Демон',
+        colorShop: '🛒 Магазин цветов',
+        recordsTitle: '🏆 Рекорды',
+        howToPlayTitle: '❓ Как играть',
+        howToPlayContent: `
+          <p>🎯 <b>Цель:</b> Собирайте еду и растите!</p>
+          <p>⌨️ <b>Управление:</b> Стрелки или кнопки</p>
+          <p>🟢 <b>Лёгкий:</b> Проход сквозь стены</p>
+          <p>🟡 <b>Средний:</b> Классический режим</p>
+          <p>🔴 <b>Сложный:</b> Быстро и опасно</p>
+          <p>👿 <b>Демон:</b> Наберите 50 очков на сложном или введите код <b>DEMON</b></p>
+          <p>⭐ <b>Бонусная еда:</b> Исчезает быстро!</p>
+          <p>🔄 <b>Перевёрнутое управление:</b> В демон-режиме</p>
+          <p>⏸️ <b>Пауза:</b> Пробел или кнопка паузы</p>
+          <p>🍎 <b>Apple коины:</b> За каждое яблоко +1 коин!</p>
+          <p>🛒 <b>Магазин:</b> Покупайте новые цвета за коины!</p>
+          <p>👤 <b>Аккаунт:</b> Создайте учётную запись для сохранения прогресса!</p>
+        `,
+        gameRunning: '▶ Игра идёт...',
+        pause: '⏸️ ПАУЗА',
+        resume: 'Продолжить',
+        restart: 'Заново',
+        toMenu: 'В меню',
+        gameOver: '💀 Игра окончена',
+        wallCollision: '💥 Столкновение со стеной',
+        selfBite: '🌀 Укусила себя!',
+        fieldFull: '🏆 Поле заполнено! Победа!',
+        coinEarned: '🍎 +1 коин!',
+        bonusEarned: '🌟 БОНУС! +3 коина!',
+        demonUnlocked: '🔓 ДЕМОН РЕЖИМ РАЗБЛОКИРОВАН! 👿',
+        demonUnlockedShort: '🔓 ДЕМОН РАЗБЛОКИРОВАН! 👿',
+        controlsReversed: '😈 УПРАВЛЕНИЕ ПЕРЕВЁРНУТО!',
+        fillAllFields: 'Заполните все поля',
+        usernameMinLength: 'Имя должно быть не менее 3 символов',
+        passwordMinLength: 'Пароль должен быть не менее 4 символов',
+        userExists: 'Пользователь с таким именем уже существует',
+        userNotFound: 'Пользователь не найден',
+        wrongPassword: 'Неверный пароль',
+        passwordsDontMatch: 'Пароли не совпадают',
+        accountCreated: '✅ Аккаунт создан! Теперь войдите.',
+        logoutConfirm: 'Выйти из аккаунта? Ваши данные сохранены.',
+        buyConfirm: 'Купить "{{name}}" за {{price}} коинов?',
+        notEnoughCoins: 'Недостаточно коинов! Нужно {{price}}, у вас {{balance}}. Играйте больше!',
+        demonLockedMsg: 'Демон режим заблокирован! Наберите 50 очков на сложном уровне.',
+        demonLockedInGame: '🔒 Наберите 50 очков на сложном или введите DEMON',
+        bought: 'Куплено',
+        equipped: 'Выбрано',
+        equip: 'Надеть',
+        buy: '🛒',
+        free: '🆓 Бесплатно',
+        green: 'Зелёная',
+        blue: 'Синяя',
+        purple: 'Фиолетовая',
+        orange: 'Оранжевая',
+        pink: 'Розовая',
+        cyan: 'Бирюзовая',
+        gold: 'Золотая',
+        rainbow: 'Радужная',
+        neon: 'Неоновая',
+        galaxy: 'Галактическая',
+        fire: 'Огненная',
+        ice: 'Ледяная',
+        locked: '🔒',
+        demonLockedShort: '👿 Демон (заблокирован)',
+        switchAccount: '👤 Сменить аккаунт',
+        loginRegister: '👤 Войти / Регистрация'
+      },
+      en: {
+        backToMenu: 'Menu',
+        evolution: 'Snake Evolution',
+        coins: 'coins',
+        play: 'Play',
+        levelSelect: 'Select Level',
+        shop: 'Color Shop',
+        records: 'Records',
+        howToPlay: 'How to Play',
+        auth: 'Login / Register',
+        logout: 'Logout',
+        demonMode: 'Demon Mode',
+        secretCode: 'v4.0 • Secret code: DEMON',
+        account: '👤 Account',
+        username: 'Username',
+        password: 'Password',
+        enterUsername: 'Enter username',
+        enterPassword: 'Enter password',
+        createUsername: 'Create username',
+        createPassword: 'Create password',
+        confirmPassword: 'Confirm password',
+        confirmPasswordPlaceholder: 'Repeat password',
+        login: 'Login',
+        createAccount: 'Create Account',
+        register: 'Register',
+        haveAccount: 'I already have an account',
+        back: 'Back',
+        levelSelectTitle: '🎮 Select Level',
+        easy: 'Easy',
+        medium: 'Medium',
+        hard: 'Hard',
+        demonLocked: 'Demon (locked)',
+        demon: 'Demon',
+        colorShop: '🛒 Color Shop',
+        recordsTitle: '🏆 Records',
+        howToPlayTitle: '❓ How to Play',
+        howToPlayContent: `
+          <p>🎯 <b>Goal:</b> Collect food and grow!</p>
+          <p>⌨️ <b>Controls:</b> Arrow keys or buttons</p>
+          <p>🟢 <b>Easy:</b> Pass through walls</p>
+          <p>🟡 <b>Medium:</b> Classic mode</p>
+          <p>🔴 <b>Hard:</b> Fast and dangerous</p>
+          <p>👿 <b>Demon:</b> Score 50 on Hard or enter code <b>DEMON</b></p>
+          <p>⭐ <b>Bonus food:</b> Disappears quickly!</p>
+          <p>🔄 <b>Reversed controls:</b> In demon mode</p>
+          <p>⏸️ <b>Pause:</b> Space or pause button</p>
+          <p>🍎 <b>Apple coins:</b> +1 coin for each apple!</p>
+          <p>🛒 <b>Shop:</b> Buy new colors with coins!</p>
+          <p>👤 <b>Account:</b> Create an account to save progress!</p>
+        `,
+        gameRunning: '▶ Game running...',
+        pause: '⏸️ PAUSE',
+        resume: 'Resume',
+        restart: 'Restart',
+        toMenu: 'Main Menu',
+        gameOver: '💀 Game Over',
+        wallCollision: '💥 Wall collision',
+        selfBite: '🌀 Bit yourself!',
+        fieldFull: '🏆 Field is full! Victory!',
+        coinEarned: '🍎 +1 coin!',
+        bonusEarned: '🌟 BONUS! +3 coins!',
+        demonUnlocked: '🔓 DEMON MODE UNLOCKED! 👿',
+        demonUnlockedShort: '🔓 DEMON UNLOCKED! 👿',
+        controlsReversed: '😈 CONTROLS REVERSED!',
+        fillAllFields: 'Fill all fields',
+        usernameMinLength: 'Username must be at least 3 characters',
+        passwordMinLength: 'Password must be at least 4 characters',
+        userExists: 'User with this name already exists',
+        userNotFound: 'User not found',
+        wrongPassword: 'Wrong password',
+        passwordsDontMatch: 'Passwords don\'t match',
+        accountCreated: '✅ Account created! Now log in.',
+        logoutConfirm: 'Log out? Your data is saved.',
+        buyConfirm: 'Buy "{{name}}" for {{price}} coins?',
+        notEnoughCoins: 'Not enough coins! Need {{price}}, you have {{balance}}. Play more!',
+        demonLockedMsg: 'Demon mode locked! Score 50 on Hard level.',
+        demonLockedInGame: '🔒 Score 50 on Hard or enter DEMON',
+        bought: 'Owned',
+        equipped: 'Selected',
+        equip: 'Equip',
+        buy: '🛒',
+        free: '🆓 Free',
+        green: 'Green',
+        blue: 'Blue',
+        purple: 'Purple',
+        orange: 'Orange',
+        pink: 'Pink',
+        cyan: 'Cyan',
+        gold: 'Gold',
+        rainbow: 'Rainbow',
+        neon: 'Neon',
+        galaxy: 'Galaxy',
+        fire: 'Fire',
+        ice: 'Ice',
+        locked: '🔒',
+        demonLockedShort: '👿 Demon (locked)',
+        switchAccount: '👤 Switch Account',
+        loginRegister: '👤 Login / Register'
+      }
+    };
+
+    let currentLanguage = localStorage.getItem('snakeEvolutionLang') || 'ru';
+
+    function setLanguage(lang) {
+      currentLanguage = lang;
+      localStorage.setItem('snakeEvolutionLang', lang);
+      
+      // Update language buttons
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      // Update all translatable elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) {
+          el.textContent = translations[lang][key];
+        }
+      });
+
+      // Update elements with HTML content
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (translations[lang][key]) {
+          el.innerHTML = translations[lang][key];
+        }
+      });
+
+      // Update placeholders
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (translations[lang][key]) {
+          el.placeholder = translations[lang][key];
+        }
+      });
+
+      // Update specific UI elements
+      updateUI();
+      updateShopMenu();
+      updateRecordsList();
+      
+      if (gameActive) {
+        updateLevelDisplay();
+      }
+    }
+
+    function t(key, replacements = {}) {
+      let text = translations[currentLanguage][key] || translations['ru'][key] || key;
+      Object.entries(replacements).forEach(([k, v]) => {
+        text = text.replace(`{{${k}}}`, v);
+      });
+      return text;
+    }
+
+    // ----- КОНФИГУРАЦИЯ -----
+    const BOARD_SIZE = 20;
+    const CELL_SIZE = 24;
+
+    // Все доступные цвета змейки
+    const SNAKE_COLORS = {
+      green: {
+        nameKey: 'green',
+        head: ['#66bb6a', '#43a047'],
+        body: ['#2e7d32', '#1b5e20'],
+        shadow: '#81c784',
+        price: 0,
+        category: 'free'
+      },
+      blue: {
+        nameKey: 'blue',
+        head: ['#42a5f5', '#1e88e5'],
+        body: ['#1565c0', '#0d47a1'],
+        shadow: '#64b5f6',
+        price: 50,
+        category: 'basic'
+      },
+      purple: {
+        nameKey: 'purple',
+        head: ['#ab47bc', '#8e24aa'],
+        body: ['#6a1b9a', '#4a148c'],
+        shadow: '#ce93d8',
+        price: 75,
+        category: 'basic'
+      },
+      orange: {
+        nameKey: 'orange',
+        head: ['#ffa726', '#fb8c00'],
+        body: ['#ef6c00', '#e65100'],
+        shadow: '#ffcc80',
+        price: 100,
+        category: 'basic'
+      },
+      pink: {
+        nameKey: 'pink',
+        head: ['#ec407a', '#d81b60'],
+        body: ['#ad1457', '#880e4f'],
+        shadow: '#f48fb1',
+        price: 120,
+        category: 'premium'
+      },
+      cyan: {
+        nameKey: 'cyan',
+        head: ['#26c6da', '#00acc1'],
+        body: ['#00838f', '#006064'],
+        shadow: '#80deea',
+        price: 150,
+        category: 'premium'
+      },
+      gold: {
+        nameKey: 'gold',
+        head: ['#ffd700', '#ffc107'],
+        body: ['#ff8f00', '#ff6f00'],
+        shadow: '#ffe082',
+        price: 200,
+        category: 'premium'
+      },
+      rainbow: {
+        nameKey: 'rainbow',
+        head: ['#ff0000', '#ff6600'],
+        body: ['#ffcc00', '#33cc33'],
+        shadow: '#ff99cc',
+        price: 300,
+        category: 'legendary'
+      },
+      neon: {
+        nameKey: 'neon',
+        head: ['#00ff00', '#00cc00'],
+        body: ['#009900', '#006600'],
+        shadow: '#00ff66',
+        price: 350,
+        category: 'legendary'
+      },
+      galaxy: {
+        nameKey: 'galaxy',
+        head: ['#9400d3', '#4b0082'],
+        body: ['#000080', '#000033'],
+        shadow: '#8a2be2',
+        price: 500,
+        category: 'legendary'
+      },
+      fire: {
+        nameKey: 'fire',
+        head: ['#ff4500', '#ff0000'],
+        body: ['#cc0000', '#990000'],
+        shadow: '#ff6600',
+        price: 400,
+        category: 'legendary'
+      },
+      ice: {
+        nameKey: 'ice',
+        head: ['#00ffff', '#00cccc'],
+        body: ['#009999', '#006666'],
+        shadow: '#66ffff',
+        price: 400,
+        category: 'legendary'
+      }
+    };
+
+    // Add name property to each color based on current language
+    function getColorName(colorKey) {
+      return t(SNAKE_COLORS[colorKey].nameKey);
+    }
+
+    const LEVELS = {
+      easy: {
+        nameKey: 'easy',
+        speed: 150,
+        speedIncrement: 2,
+        minSpeed: 70,
+        wallCollision: false,
+        selfCollision: true,
+        foodScore: 1
+      },
+      medium: {
+        nameKey: 'medium',
+        speed: 120,
+        speedIncrement: 3,
+        minSpeed: 55,
+        wallCollision: true,
+        selfCollision: true,
+        foodScore: 1
+      },
+      hard: {
+        nameKey: 'hard',
+        speed: 90,
+        speedIncrement: 4,
+        minSpeed: 40,
+        wallCollision: true,
+        selfCollision: true,
+        foodScore: 2
+      },
+      demon: {
+        nameKey: 'demon',
+        speed: 65,
+        speedIncrement: 5,
+        minSpeed: 25,
+        wallCollision: true,
+        selfCollision: true,
+        foodScore: 3
+      }
+    };
+
+    function getLevelName(levelKey) {
+      return t(LEVELS[levelKey].nameKey);
+    }
+
+    // ----- DOM ЭЛЕМЕНТЫ -----
+    const gameWrapper = document.getElementById('gameWrapper');
+    const mainMenu = document.getElementById('mainMenu');
+    const authMenu = document.getElementById('authMenu');
+    const levelMenu = document.getElementById('levelMenu');
+    const shopMenu = document.getElementById('shopMenu');
+    const recordsMenu = document.getElementById('recordsMenu');
+    const howToPlayMenu = document.getElementById('howToPlayMenu');
+    const gameUI = document.getElementById('gameUI');
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const backBtn = document.getElementById('backBtn');
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const currentScoreSpan = document.getElementById('currentScore');
+    const bestScoreSpan = document.getElementById('bestScore');
+    const levelDisplay = document.getElementById('levelDisplay');
+    const statusDiv = document.getElementById('statusText');
+    const gameCoinsSpan = document.getElementById('gameCoins');
+    const menuCoinsSpan = document.getElementById('menuCoins');
+    const shopCoinsSpan = document.getElementById('shopCoins');
+    
+    // Элементы авторизации
+    const userInfoDisplay = document.getElementById('userInfoDisplay');
+    const displayUsername = document.getElementById('displayUsername');
+    const authBtn = document.getElementById('authBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    canvas.width = BOARD_SIZE * CELL_SIZE;
+    canvas.height = BOARD_SIZE * CELL_SIZE;
+
+    // ----- СОСТОЯНИЕ ИГРЫ -----
+    let snake = [];
+    let food = { x: 8, y: 10 };
+    let bonusFood = null;
+    let bonusFoodTimer = null;
+    let direction = 'right';
+    let nextDirection = 'right';
+    let score = 0;
+    let bestScore = 0;
+    let currentLevel = 'easy';
+    let gameLoopInterval = null;
+    let gameActive = false;
+    let gamePaused = false;
+    let currentSpeed = LEVELS.easy.speed;
+    let levelConfig = LEVELS.easy;
+    let demonUnlocked = false;
+    let secretCodeProgress = '';
+    const SECRET_CODE = 'demon';
+    let reverseControlsActive = false;
+    let reverseTimer = null;
+    
+    // Система коинов и цветов
+    let totalCoins = 0;
+    let currentSnakeColor = 'green';
+    let ownedColors = ['green'];
+
+    // Система пользователей
+    let currentUser = null;
+    const USERS_STORAGE_KEY = 'snakeEvolutionUsersDB';
+    
+    function updateLevelDisplay() {
+      if (levelDisplay && currentLevel) {
+        levelDisplay.textContent = getLevelName(currentLevel);
+      }
+      if (statusDiv && gameActive && !gamePaused) {
+        statusDiv.textContent = `▶ ${getLevelName(currentLevel)} ${t('gameRunning').replace('▶ ', '')}`;
+      }
+    }
+
+    // Rest of the game logic remains the same, but using t() function for all user-facing strings
+    // ... (keeping all the game logic, just replacing hardcoded strings with t() calls)
+
+    function simpleHash(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        const char = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + char;
+        hash |= 0;
+      }
+      return hash.toString(36);
+    }
+
+    const oppositeDirs = {
+      'up': 'down', 'down': 'up', 'left': 'right', 'right': 'left'
+    };
+
+    // ----- СИСТЕМА ПОЛЬЗОВАТЕЛЕЙ -----
+    function getUsersDB() {
+      try {
+        const db = localStorage.getItem(USERS_STORAGE_KEY);
+        return db ? JSON.parse(db) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveUsersDB(users) {
+      try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+      } catch (e) {}
+    }
+
+    function registerUser(username, password) {
+      if (!username || !password) {
+        return { success: false, error: t('fillAllFields') };
+      }
+      if (username.length < 3) {
+        return { success: false, error: t('usernameMinLength') };
+      }
+      if (password.length < 4) {
+        return { success: false, error: t('passwordMinLength') };
+      }
+      
+      const users = getUsersDB();
+      const usernameLower = username.toLowerCase();
+      
+      if (users[usernameLower]) {
+        return { success: false, error: t('userExists') };
+      }
+      
+      users[usernameLower] = {
+        username: username,
+        passwordHash: simpleHash(password),
+        coins: 0,
+        ownedColors: ['green'],
+        currentSnakeColor: 'green',
+        bestScores: {},
+        demonUnlocked: false,
+        createdAt: Date.now()
+      };
+      
+      saveUsersDB(users);
+      return { success: true };
+    }
+
+    function loginUser(username, password) {
+      if (!username || !password) {
+        return { success: false, error: t('fillAllFields') };
+      }
+      
+      const users = getUsersDB();
+      const usernameLower = username.toLowerCase();
+      const user = users[usernameLower];
+      
+      if (!user) {
+        return { success: false, error: t('userNotFound') };
+      }
+      
+      if (user.passwordHash !== simpleHash(password)) {
+        return { success: false, error: t('wrongPassword') };
+      }
+      
+      return { success: true, user };
+    }
+
+    function loadCurrentUserData() {
+      if (!currentUser) {
+        loadGuestData();
+        return;
+      }
+      
+      const users = getUsersDB();
+      const usernameLower = currentUser.username.toLowerCase();
+      const user = users[usernameLower];
+      
+      if (!user) {
+        logout();
+        return;
+      }
+      
+      totalCoins = user.coins || 0;
+      ownedColors = user.ownedColors || ['green'];
+      currentSnakeColor = user.currentSnakeColor || 'green';
+      demonUnlocked = user.demonUnlocked || false;
+      
+      if (!ownedColors.includes('green')) ownedColors.push('green');
+      if (!ownedColors.includes(currentSnakeColor)) {
+        currentSnakeColor = 'green';
+      }
+      
+      updateAllCoinsDisplay();
+    }
+
+    function saveCurrentUserData() {
+      if (!currentUser) {
+        saveGuestData();
+        return;
+      }
+      
+      const users = getUsersDB();
+      const usernameLower = currentUser.username.toLowerCase();
+      
+      if (!users[usernameLower]) return;
+      
+      users[usernameLower].coins = totalCoins;
+      users[usernameLower].ownedColors = ownedColors;
+      users[usernameLower].currentSnakeColor = currentSnakeColor;
+      users[usernameLower].demonUnlocked = demonUnlocked;
+      
+      if (currentLevel && bestScore > 0) {
+        if (!users[usernameLower].bestScores) users[usernameLower].bestScores = {};
+        const currentBest = users[usernameLower].bestScores[currentLevel] || 0;
+        if (bestScore > currentBest) {
+          users[usernameLower].bestScores[currentLevel] = bestScore;
+        }
+      }
+      
+      saveUsersDB(users);
+    }
+
+    function loadGuestData() {
+      try {
+        totalCoins = parseInt(localStorage.getItem('snakeEvolutionAppleCoins') || '0');
+        if (isNaN(totalCoins)) totalCoins = 0;
+        
+        const savedOwned = localStorage.getItem('snakeEvolutionOwnedColors');
+        ownedColors = savedOwned ? JSON.parse(savedOwned) : ['green'];
+        if (!ownedColors.includes('green')) ownedColors.push('green');
+        
+        currentSnakeColor = localStorage.getItem('snakeEvolutionCurrentColor') || 'green';
+        if (!ownedColors.includes(currentSnakeColor)) {
+          currentSnakeColor = 'green';
+        }
+        
+        demonUnlocked = localStorage.getItem('snakeEvolutionDemonUnlocked') === 'true';
+      } catch (e) {
+        totalCoins = 0;
+        ownedColors = ['green'];
+        currentSnakeColor = 'green';
+        demonUnlocked = false;
+      }
+    }
+
+    function saveGuestData() {
+      try {
+        localStorage.setItem('snakeEvolutionAppleCoins', totalCoins);
+        localStorage.setItem('snakeEvolutionOwnedColors', JSON.stringify(ownedColors));
+        localStorage.setItem('snakeEvolutionCurrentColor', currentSnakeColor);
+        localStorage.setItem('snakeEvolutionDemonUnlocked', demonUnlocked ? 'true' : 'false');
+      } catch (e) {}
+    }
+
+    function login(userData) {
+      currentUser = userData;
+      updateUIForLoggedInUser();
+      loadCurrentUserData();
+      updateAllCoinsDisplay();
+      updateDemonButton();
+      updateDemonLevelButton();
+    }
+
+    function logout() {
+      saveCurrentUserData();
+      currentUser = null;
+      updateUIForLoggedOutUser();
+      loadGuestData();
+      updateAllCoinsDisplay();
+      updateDemonButton();
+      updateDemonLevelButton();
+    }
+
+    function updateUIForLoggedInUser() {
+      if (userInfoDisplay) {
+        userInfoDisplay.style.display = 'flex';
+        displayUsername.textContent = currentUser.username;
+      }
+      if (authBtn) authBtn.textContent = t('switchAccount');
+      if (logoutBtn) logoutBtn.style.display = 'flex';
+    }
+
+    function updateUIForLoggedOutUser() {
+      if (userInfoDisplay) {
+        userInfoDisplay.style.display = 'none';
+      }
+      if (authBtn) authBtn.textContent = t('loginRegister');
+      if (logoutBtn) logoutBtn.style.display = 'none';
+    }
+
+    function saveGameData() {
+      if (currentUser) {
+        saveCurrentUserData();
+      } else {
+        saveGuestData();
+      }
+    }
+
+    function updateAllCoinsDisplay() {
+      const coinsStr = totalCoins.toString();
+      if (gameCoinsSpan) gameCoinsSpan.textContent = coinsStr;
+      if (menuCoinsSpan) menuCoinsSpan.textContent = coinsStr;
+      if (shopCoinsSpan) shopCoinsSpan.textContent = coinsStr;
+    }
+
+    function addCoins(amount) {
+      totalCoins += amount;
+      updateAllCoinsDisplay();
+      saveGameData();
+    }
+
+    function spendCoins(amount) {
+      if (totalCoins >= amount) {
+        totalCoins -= amount;
+        updateAllCoinsDisplay();
+        saveGameData();
+        return true;
+      }
+      return false;
+    }
+
+    function buyColor(colorKey) {
+      const colorData = SNAKE_COLORS[colorKey];
+      if (!colorData || ownedColors.includes(colorKey)) return false;
+      if (spendCoins(colorData.price)) {
+        ownedColors.push(colorKey);
+        saveGameData();
+        return true;
+      }
+      return false;
+    }
+
+    function equipColor(colorKey) {
+      if (ownedColors.includes(colorKey)) {
+        currentSnakeColor = colorKey;
+        saveGameData();
+        return true;
+      }
+      return false;
+    }
+
+    function unlockDemon() {
+      if (!demonUnlocked) {
+        demonUnlocked = true;
+        saveGameData();
+        updateDemonButton();
+        updateDemonLevelButton();
+      }
+    }
+
+    // ----- МЕНЮ МАГАЗИНА -----
+    function updateShopMenu() {
+      const shopItems = document.getElementById('shopItems');
+      if (!shopItems) return;
+
+      shopItems.innerHTML = Object.entries(SNAKE_COLORS).map(([key, color]) => {
+        const isOwned = ownedColors.includes(key);
+        const isEquipped = currentSnakeColor === key;
+        const isFree = color.price === 0;
+        const colorName = getColorName(key);
+        
+        let statusClass = '';
+        if (isEquipped) statusClass = 'equipped';
+        else if (isOwned) statusClass = 'owned';
+        
+        let buttonHTML = '';
+        if (isEquipped) {
+          buttonHTML = `<button class="buy-btn equipped-btn">✅ ${t('equipped')}</button>`;
+        } else if (isOwned) {
+          buttonHTML = `<button class="buy-btn equip-btn equip-shop-btn" data-color="${key}">🎨 ${t('equip')}</button>`;
+        } else {
+          buttonHTML = `<button class="buy-btn buy-shop-btn" data-color="${key}">${t('buy')} ${color.price} 🍎</button>`;
+        }
+        
+        return `
+          <div class="shop-item ${statusClass}">
+            <div class="shop-color-preview" style="background: ${color.head[0]};"></div>
+            <div class="shop-item-info">
+              <div class="shop-item-name">${colorName}</div>
+              <div class="shop-item-price">
+                ${isFree ? t('free') : '💰 ' + color.price + ' ' + t('coins')}
+              </div>
+              ${isOwned ? `<div class="shop-item-status">✅ ${t('bought')}</div>` : ''}
+            </div>
+            ${buttonHTML}
+          </div>
+        `;
+      }).join('');
+
+      shopItems.querySelectorAll('.buy-shop-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const colorKey = btn.dataset.color;
+          const colorData = SNAKE_COLORS[colorKey];
+          const colorName = getColorName(colorKey);
+          if (totalCoins >= colorData.price) {
+            if (confirm(t('buyConfirm', { name: colorName, price: colorData.price }))) {
+              if (buyColor(colorKey)) {
+                equipColor(colorKey);
+                updateShopMenu();
+                updateAllCoinsDisplay();
+                if (gameActive) drawBoard();
+              }
+            }
+          } else {
+            alert(t('notEnoughCoins', { price: colorData.price, balance: totalCoins }));
+          }
+        });
+      });
+
+      shopItems.querySelectorAll('.equip-shop-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const colorKey = btn.dataset.color;
+          if (equipColor(colorKey)) {
+            updateShopMenu();
+            if (gameActive) drawBoard();
+          }
+        });
+      });
+    }
+
+    // ----- УПРАВЛЕНИЕ МЕНЮ -----
+    function showScreen(screen) {
+      [mainMenu, authMenu, levelMenu, shopMenu, recordsMenu, howToPlayMenu, gameUI].forEach(el => {
+        if (el) el.style.display = 'none';
+      });
+      if (pauseOverlay) pauseOverlay.classList.remove('active');
+      if (backBtn) backBtn.style.display = 'none';
+
+      document.getElementById('loginForm').style.display = 'block';
+      document.getElementById('registerForm').style.display = 'none';
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('registerError').textContent = '';
+      document.getElementById('registerSuccess').textContent = '';
+
+      switch(screen) {
+        case 'main':
+          mainMenu.style.display = 'flex';
+          updateUI();
+          break;
+        case 'auth':
+          authMenu.style.display = 'flex';
+          break;
+        case 'level':
+          levelMenu.style.display = 'flex';
+          updateDemonLevelButton();
+          break;
+        case 'shop':
+          shopMenu.style.display = 'flex';
+          updateAllCoinsDisplay();
+          updateShopMenu();
+          break;
+        case 'records':
+          recordsMenu.style.display = 'flex';
+          updateRecordsList();
+          break;
+        case 'howto':
+          howToPlayMenu.style.display = 'flex';
+          break;
+        case 'game':
+          gameUI.style.display = 'flex';
+          if (backBtn) backBtn.style.display = 'block';
+          break;
+      }
+    }
+
+    function updateUI() {
+      if (currentUser) {
+        updateUIForLoggedInUser();
+      } else {
+        updateUIForLoggedOutUser();
+      }
+      updateAllCoinsDisplay();
+      updateDemonButton();
+      setLanguage(currentLanguage); // Refresh translations
+    }
+
+    function updateDemonButton() {
+      const btn = document.getElementById('demonMenuBtn');
+      if (btn) {
+        if (demonUnlocked) {
+          btn.classList.remove('locked');
+          btn.innerHTML = `👿 ${t('demonMode')}`;
+          btn.onclick = () => startGame('demon');
+        } else {
+          btn.classList.add('locked');
+          btn.innerHTML = `${t('locked')} ${t('demon')} (${t('demonLocked').split('(')[1] || 'locked'})`;
+          btn.onclick = () => {
+            if (gameActive) {
+              statusDiv.textContent = demonLockedInGame;
+              setTimeout(() => { statusDiv.textContent = t('gameRunning'); }, 2000);
+            }
+          };
+        }
+      }
+    }
+
+    function updateDemonLevelButton() {
+      const btn = document.getElementById('demonLevelBtn');
+      if (btn) {
+        if (demonUnlocked) {
+          btn.classList.remove('locked');
+          btn.innerHTML = `👿 ${t('demon')}`;
+        } else {
+          btn.classList.add('locked');
+          btn.innerHTML = `👿 ${t('demonLockedShort')}`;
+        }
+      }
+    }
+
+    function updateRecordsList() {
+      const list = document.getElementById('recordsList');
+      if (!list) return;
+      const levels = ['easy', 'medium', 'hard', 'demon'];
+      const icons = { easy: '🟢', medium: '🟡', hard: '🔴', demon: '👿' };
+
+      list.innerHTML = levels.map(lvl => {
+        let record = 0;
+        
+        if (currentUser) {
+          const users = getUsersDB();
+          const usernameLower = currentUser.username.toLowerCase();
+          const user = users[usernameLower];
+          if (user && user.bestScores) {
+            record = user.bestScores[lvl] || 0;
+          }
+        } else {
+          record = parseInt(localStorage.getItem(`snakeEvolutionBestScore_${lvl}`) || '0');
+        }
+        
+        const locked = lvl === 'demon' && !demonUnlocked;
+        return `
+          <div class="record-item">
+            <span class="level-name">${icons[lvl]} ${getLevelName(lvl)}${locked ? ` ${t('locked')}` : ''}</span>
+            <span class="record-score">${locked ? '???' : record}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ----- ОБРАБОТЧИКИ АВТОРИЗАЦИИ -----
+    document.getElementById('authBtn').addEventListener('click', () => showScreen('auth'));
+    
+    document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const result = loginUser(username, password);
+      
+      if (result.success) {
+        document.getElementById('loginError').textContent = '';
+        login(result.user);
+        showScreen('main');
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+      } else {
+        document.getElementById('loginError').textContent = result.error;
+      }
+    });
+
+    document.getElementById('registerSubmitBtn').addEventListener('click', () => {
+      const username = document.getElementById('registerUsername').value.trim();
+      const password = document.getElementById('registerPassword').value;
+      const confirmPassword = document.getElementById('registerConfirmPassword').value;
+      
+      document.getElementById('registerError').textContent = '';
+      document.getElementById('registerSuccess').textContent = '';
+      
+      if (password !== confirmPassword) {
+        document.getElementById('registerError').textContent = t('passwordsDontMatch');
+        return;
+      }
+      
+      const result = registerUser(username, password);
+      
+      if (result.success) {
+        document.getElementById('registerSuccess').textContent = t('accountCreated');
+        document.getElementById('registerUsername').value = '';
+        document.getElementById('registerPassword').value = '';
+        document.getElementById('registerConfirmPassword').value = '';
+        
+        setTimeout(() => {
+          document.getElementById('loginForm').style.display = 'block';
+          document.getElementById('registerForm').style.display = 'none';
+          document.getElementById('registerSuccess').textContent = '';
+          document.getElementById('loginUsername').value = username;
+        }, 1500);
+      } else {
+        document.getElementById('registerError').textContent = result.error;
+      }
+    });
+
+    document.getElementById('switchToRegisterBtn').addEventListener('click', () => {
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('registerForm').style.display = 'flex';
+    });
+
+    document.getElementById('switchToLoginBtn').addEventListener('click', () => {
+      document.getElementById('registerForm').style.display = 'none';
+      document.getElementById('loginForm').style.display = 'block';
+    });
+
+    document.getElementById('backFromAuthBtn').addEventListener('click', () => showScreen('main'));
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (confirm(t('logoutConfirm'))) {
+        logout();
+      }
+    });
+
+    document.getElementById('loginPassword').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('loginSubmitBtn').click();
+    });
+    document.getElementById('registerConfirmPassword').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('registerSubmitBtn').click();
+    });
+
+    // ----- LANGUAGE SELECTOR -----
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setLanguage(btn.dataset.lang);
+        if (gameActive) {
+          updateLevelDisplay();
+          drawBoard();
+        }
+      });
+    });
+
+    // ----- ОБРАБОТЧИКИ КНОПОК МЕНЮ -----
+    document.getElementById('playBtn').addEventListener('click', () => startGame(currentLevel));
+    document.getElementById('levelSelectBtn').addEventListener('click', () => showScreen('level'));
+    document.getElementById('shopBtn').addEventListener('click', () => showScreen('shop'));
+    document.getElementById('recordsBtn').addEventListener('click', () => showScreen('records'));
+    document.getElementById('howToPlayBtn').addEventListener('click', () => showScreen('howto'));
+
+    document.getElementById('backFromLevelBtn').addEventListener('click', () => showScreen('main'));
+    document.getElementById('backFromShopBtn').addEventListener('click', () => showScreen('main'));
+    document.getElementById('backFromRecordsBtn').addEventListener('click', () => showScreen('main'));
+    document.getElementById('backFromHowBtn').addEventListener('click', () => showScreen('main'));
+    backBtn.addEventListener('click', () => {
+      endGame();
+      showScreen('main');
+    });
+
+    document.getElementById('btnPause').addEventListener('click', togglePause);
+    document.getElementById('newGameBtn').addEventListener('click', () => resetGame());
+
+    document.getElementById('resumeBtn').addEventListener('click', togglePause);
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      pauseOverlay.classList.remove('active');
+      resetGame();
+    });
+    document.getElementById('toMenuBtn').addEventListener('click', () => {
+      pauseOverlay.classList.remove('active');
+      endGame();
+      showScreen('main');
+    });
+
+    document.querySelectorAll('.level-select-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const level = btn.dataset.level;
+        if (level === 'demon' && !demonUnlocked) {
+          alert(t('demonLockedMsg'));
+          return;
+        }
+        currentLevel = level;
+        startGame(level);
+      });
+    });
+
+    // ----- ЗАГРУЗКА ДАННЫХ ИГРЫ -----
+    function loadBestScore() {
+      try {
+        if (currentUser) {
+          const users = getUsersDB();
+          const usernameLower = currentUser.username.toLowerCase();
+          const user = users[usernameLower];
+          bestScore = (user && user.bestScores && user.bestScores[currentLevel]) 
+            ? user.bestScores[currentLevel] 
+            : 0;
+        } else {
+          const saved = localStorage.getItem(`snakeEvolutionBestScore_${currentLevel}`);
+          bestScore = saved && !isNaN(parseInt(saved, 10)) ? parseInt(saved, 10) : 0;
+        }
+      } catch (e) {
+        bestScore = 0;
+      }
+      bestScoreSpan.textContent = bestScore;
+    }
+
+    function updateBestScore(newScore) {
+      if (newScore > bestScore) {
+        bestScore = newScore;
+        bestScoreSpan.textContent = bestScore;
+        saveGameData();
+      }
+    }
+
+    function checkDemonUnlock() {
+      if (!demonUnlocked && currentLevel === 'hard' && score >= 50) {
+        unlockDemon();
+        statusDiv.textContent = t('demonUnlocked');
+        setTimeout(() => { if (gameActive) updateLevelDisplay(); }, 2000);
+      }
+    }
+
+    function handleSecretCode(key) {
+      if (demonUnlocked) return;
+      secretCodeProgress += key.toLowerCase();
+      if (secretCodeProgress.length > SECRET_CODE.length) {
+        secretCodeProgress = secretCodeProgress.slice(-SECRET_CODE.length);
+      }
+      if (secretCodeProgress === SECRET_CODE) {
+        unlockDemon();
+        if (gameActive) {
+          statusDiv.textContent = t('demonUnlockedShort');
+          setTimeout(() => { if (gameActive) updateLevelDisplay(); }, 2000);
+        }
+      }
+    }
+
+    function generateRandomFood(excludeBonus = false) {
+      const occupied = [...snake.map(s => ({x: s.x, y: s.y}))];
+      if (food && !excludeBonus) occupied.push(food);
+      if (bonusFood) occupied.push(bonusFood);
+
+      const free = [];
+      for (let y = 0; y < BOARD_SIZE; y++) {
+        for (let x = 0; x < BOARD_SIZE; x++) {
+          if (!occupied.some(p => p.x === x && p.y === y)) {
+            free.push({x, y});
+          }
+        }
+      }
+      return free.length > 0 ? free[Math.floor(Math.random() * free.length)] : null;
+    }
+
+    function spawnBonusFood() {
+      if (bonusFood || !gameActive || gamePaused) return;
+      const pos = generateRandomFood(true);
+      if (pos) {
+        bonusFood = pos;
+        if (bonusFoodTimer) clearTimeout(bonusFoodTimer);
+        bonusFoodTimer = setTimeout(() => {
+          bonusFood = null;
+          bonusFoodTimer = null;
+          drawBoard();
+        }, 3000 + Math.random() * 2000);
+        drawBoard();
+      }
+    }
+
+    function startGame(level) {
+      currentLevel = level;
+      levelConfig = LEVELS[level];
+      loadBestScore();
+      showScreen('game');
+      updateAllCoinsDisplay();
+      resetGame();
+    }
+
+    function resetGame() {
+      clearGameLoop();
+      if (bonusFoodTimer) clearTimeout(bonusFoodTimer);
+      if (reverseTimer) clearTimeout(reverseTimer);
+      bonusFood = null;
+      bonusFoodTimer = null;
+      reverseControlsActive = false;
+      reverseTimer = null;
+
+      snake = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 }
+      ];
+      direction = 'right';
+      nextDirection = 'right';
+      score = 0;
+      currentSpeed = levelConfig.speed;
+      gameActive = true;
+      gamePaused = false;
+      pauseOverlay.classList.remove('active');
+      document.getElementById('btnPause').textContent = '⏸️';
+
+      currentScoreSpan.textContent = '0';
+      gameCoinsSpan.textContent = totalCoins;
+      updateLevelDisplay();
+      loadBestScore();
+
+      const newFood = generateRandomFood();
+      food = newFood || { x: 15, y: 10 };
+
+      if (currentLevel === 'demon') {
+        setTimeout(() => spawnBonusFood(), 2000);
+        scheduleReverseControls();
+      }
+
+      drawBoard();
+      startGameLoop();
+    }
+
+    function endGame() {
+      gameActive = false;
+      gamePaused = false;
+      clearGameLoop();
+      if (bonusFoodTimer) clearTimeout(bonusFoodTimer);
+      if (reverseTimer) clearTimeout(reverseTimer);
+      bonusFood = null;
+      reverseControlsActive = false;
+      pauseOverlay.classList.remove('active');
+      saveGameData();
+    }
+
+    function clearGameLoop() {
+      if (gameLoopInterval) {
+        clearInterval(gameLoopInterval);
+        gameLoopInterval = null;
+      }
+    }
+
+    function startGameLoop() {
+      if (gameLoopInterval) clearGameLoop();
+      if (!gameActive || gamePaused) return;
+      gameLoopInterval = setInterval(step, currentSpeed);
+    }
+
+    function scheduleReverseControls() {
+      if (currentLevel !== 'demon' || !gameActive || gamePaused) return;
+      if (reverseTimer) clearTimeout(reverseTimer);
+      const delay = 8000 + Math.random() * 12000;
+      reverseTimer = setTimeout(() => {
+        if (!gameActive || gamePaused) return;
+        reverseControlsActive = !reverseControlsActive;
+        statusDiv.textContent = reverseControlsActive ? t('controlsReversed') : `▶ ${getLevelName('demon')}`;
+        drawBoard();
+        scheduleReverseControls();
+      }, delay);
+    }
+
+    function getEffectiveDirection(dir) {
+      if (!reverseControlsActive) return dir;
+      const reverseMap = {
+        'up': 'down', 'down': 'up', 'left': 'right', 'right': 'left'
+      };
+      return reverseMap[dir] || dir;
+    }
+
+    function step() {
+      if (!gameActive || gamePaused) return;
+
+      direction = nextDirection;
+      const head = snake[0];
+      let newHead = { x: head.x, y: head.y };
+
+      switch (direction) {
+        case 'right': newHead.x += 1; break;
+        case 'left':  newHead.x -= 1; break;
+        case 'down':  newHead.y += 1; break;
+        case 'up':    newHead.y -= 1; break;
+      }
+
+      if (levelConfig.wallCollision) {
+        if (newHead.x < 0 || newHead.x >= BOARD_SIZE || newHead.y < 0 || newHead.y >= BOARD_SIZE) {
+          gameOver(t('wallCollision'));
+          return;
+        }
+      } else {
+        if (newHead.x < 0) newHead.x = BOARD_SIZE - 1;
+        if (newHead.x >= BOARD_SIZE) newHead.x = 0;
+        if (newHead.y < 0) newHead.y = BOARD_SIZE - 1;
+        if (newHead.y >= BOARD_SIZE) newHead.y = 0;
+      }
+
+      const willEatFood = (newHead.x === food.x && newHead.y === food.y);
+      const willEatBonus = bonusFood && (newHead.x === bonusFood.x && newHead.y === bonusFood.y);
+      const checkSegments = (willEatFood || willEatBonus) ? snake : snake.slice(0, -1);
+
+      if (levelConfig.selfCollision) {
+        if (checkSegments.some(seg => seg.x === newHead.x && seg.y === newHead.y)) {
+          gameOver(t('selfBite'));
+          return;
+        }
+      }
+
+      snake.unshift(newHead);
+
+      if (willEatFood) {
+        score += levelConfig.foodScore;
+        currentScoreSpan.textContent = score;
+        updateBestScore(score);
+        checkDemonUnlock();
+        
+        addCoins(1);
+        gameCoinsSpan.textContent = totalCoins;
+
+        statusDiv.textContent = t('coinEarned');
+        setTimeout(() => {
+          if (gameActive && !gamePaused) updateLevelDisplay();
+        }, 800);
+
+        if (currentSpeed > levelConfig.minSpeed) {
+          currentSpeed = Math.max(levelConfig.minSpeed, currentSpeed - levelConfig.speedIncrement);
+        }
+
+        const newFood = generateRandomFood();
+        if (!newFood) {
+          gameOver(t('fieldFull'));
+          return;
+        }
+        food = newFood;
+
+        if (currentLevel === 'demon' && !bonusFood && Math.random() < 0.4) {
+          spawnBonusFood();
+        }
+
+        clearGameLoop();
+        startGameLoop();
+      } else if (willEatBonus) {
+        score += levelConfig.foodScore * 2;
+        currentScoreSpan.textContent = score;
+        updateBestScore(score);
+        checkDemonUnlock();
+        
+        addCoins(3);
+        gameCoinsSpan.textContent = totalCoins;
+        
+        bonusFood = null;
+        if (bonusFoodTimer) clearTimeout(bonusFoodTimer);
+        bonusFoodTimer = null;
+        statusDiv.textContent = t('bonusEarned');
+        setTimeout(() => {
+          if (gameActive && !gamePaused) updateLevelDisplay();
+        }, 1000);
+        setTimeout(() => { if (gameActive && !gamePaused && currentLevel === 'demon') spawnBonusFood(); }, 4000);
+      } else {
+        snake.pop();
+      }
+
+      drawBoard();
+    }
+
+    function gameOver(message) {
+      if (!gameActive) return;
+      gameActive = false;
+      gamePaused = false;
+      clearGameLoop();
+      if (bonusFoodTimer) clearTimeout(bonusFoodTimer);
+      if (reverseTimer) clearTimeout(reverseTimer);
+      bonusFood = null;
+      reverseControlsActive = false;
+      document.getElementById('btnPause').textContent = '⏸️';
+      statusDiv.textContent = `❌ ${message} | 🍎 ${totalCoins} ${t('coins')}`;
+      saveGameData();
+      drawBoard();
+
+      setTimeout(() => {
+        if (!gameActive) {
+          pauseOverlay.classList.add('active');
+          document.querySelector('.pause-title').textContent = t('gameOver');
+        }
+      }, 500);
+    }
+
+    function togglePause() {
+      if (!gameActive) {
+        showScreen('main');
+        return;
+      }
+      gamePaused = !gamePaused;
+      if (gamePaused) {
+        clearGameLoop();
+        document.getElementById('btnPause').textContent = '▶';
+        pauseOverlay.classList.add('active');
+        document.querySelector('.pause-title').textContent = t('pause');
+        if (bonusFoodTimer) clearTimeout(bonusFoodTimer);
+        if (reverseTimer) clearTimeout(reverseTimer);
+      } else {
+        document.getElementById('btnPause').textContent = '⏸️';
+        pauseOverlay.classList.remove('active');
+        updateLevelDisplay();
+        startGameLoop();
+        if (currentLevel === 'demon') {
+          if (!bonusFood) spawnBonusFood();
+          scheduleReverseControls();
+        }
+      }
+      drawBoard();
+    }
+
+    // ----- ОТРИСОВКА -----
+    function drawBoard() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const bgGradient = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width*0.8);
+      bgGradient.addColorStop(0, '#1a1f2e');
+      bgGradient.addColorStop(1, '#0a0d14');
+      ctx.fillStyle = bgGradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (currentLevel === 'demon') {
+        ctx.fillStyle = 'rgba(255, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      ctx.strokeStyle = '#1e2535';
+      ctx.lineWidth = 0.5;
+      for (let i = 0; i <= BOARD_SIZE; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * CELL_SIZE, 0);
+        ctx.lineTo(i * CELL_SIZE, canvas.height);
+        ctx.stroke();
+        ctx.moveTo(0, i * CELL_SIZE);
+        ctx.lineTo(canvas.width, i * CELL_SIZE);
+        ctx.stroke();
+      }
+
+      // Еда
+      if (food) {
+        const fx = food.x * CELL_SIZE;
+        const fy = food.y * CELL_SIZE;
+        
+        ctx.fillStyle = '#ffd700';
+        ctx.font = '10px "Segoe UI"';
+        ctx.textAlign = 'center';
+        ctx.fillText('🍎', fx + CELL_SIZE/2, fy + CELL_SIZE/2 - 12);
+        
+        ctx.fillStyle = '#ff5252';
+        ctx.shadowColor = '#ff8a80';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(fx + CELL_SIZE/2, fy + CELL_SIZE/2, CELL_SIZE/2.5, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#ffcdd2';
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        ctx.arc(fx + CELL_SIZE/2.3, fy + CELL_SIZE/2.5, CELL_SIZE/7, 0, Math.PI*2);
+        ctx.fill();
+      }
+
+      // Бонусная еда
+      if (bonusFood) {
+        const bx = bonusFood.x * CELL_SIZE;
+        const by = bonusFood.y * CELL_SIZE;
+        const pulse = Math.sin(Date.now() / 200) * 0.2 + 0.8;
+        
+        ctx.fillStyle = '#ffd700';
+        ctx.font = '10px "Segoe UI"';
+        ctx.textAlign = 'center';
+        ctx.fillText('🪙×3', bx + CELL_SIZE/2, by + CELL_SIZE/2 - 14);
+        
+        ctx.fillStyle = '#ffd700';
+        ctx.shadowColor = '#ffeb3b';
+        ctx.shadowBlur = 18 * pulse;
+        ctx.beginPath();
+        ctx.arc(bx + CELL_SIZE/2, by + CELL_SIZE/2, CELL_SIZE/2.7, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#fff9c4';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(bx + CELL_SIZE/2.3, by + CELL_SIZE/2.5, CELL_SIZE/8, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = 'white';
+        ctx.font = `${CELL_SIZE*0.6}px serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⭐', bx + CELL_SIZE/2, by + CELL_SIZE/2);
+      }
+
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = 'transparent';
+
+      const colorScheme = SNAKE_COLORS[currentSnakeColor] || SNAKE_COLORS.green;
+
+      // Змейка
+      if (snake.length > 0) {
+        for (let i = 0; i < snake.length; i++) {
+          const seg = snake[i];
+          const sx = seg.x * CELL_SIZE;
+          const sy = seg.y * CELL_SIZE;
+          const padding = i === 0 ? 2 : 3;
+
+          let color1, color2;
+          if (currentLevel === 'demon' && currentSnakeColor === 'green') {
+            color1 = i === 0 ? '#ff4444' : '#cc0000';
+            color2 = i === 0 ? '#8b0000' : '#660000';
+          } else if (currentLevel === 'demon') {
+            const r = parseInt(colorScheme.head[0].slice(1,3), 16);
+            const g = parseInt(colorScheme.head[0].slice(3,5), 16);
+            const b = parseInt(colorScheme.head[0].slice(5,7), 16);
+            const darken = (val) => Math.max(0, val - 80);
+            color1 = i === 0 ? `rgb(${r},${g},${b})` : `rgb(${darken(r)},${darken(g)},${darken(b)})`;
+            color2 = i === 0 ? `rgb(${darken(r)},${darken(g)},${darken(b)})` : `rgb(${Math.max(0,r-120)},${Math.max(0,g-120)},${Math.max(0,b-120)})`;
+          } else {
+            if (currentSnakeColor === 'rainbow') {
+              const hue = (i * 30) % 360;
+              color1 = `hsl(${hue}, 100%, 50%)`;
+              color2 = `hsl(${hue}, 100%, 30%)`;
+            } else {
+              color1 = i === 0 ? colorScheme.head[0] : colorScheme.body[0];
+              color2 = i === 0 ? colorScheme.head[1] : colorScheme.body[1];
+            }
+          }
+
+          const gradient = ctx.createLinearGradient(sx, sy, sx + CELL_SIZE, sy + CELL_SIZE);
+          gradient.addColorStop(0, color1);
+          gradient.addColorStop(1, color2);
+          ctx.fillStyle = gradient;
+          ctx.shadowBlur = i === 0 ? 10 : 3;
+          ctx.shadowColor = colorScheme.shadow;
+          ctx.beginPath();
+          ctx.roundRect(sx + padding/2, sy + padding/2, CELL_SIZE - padding, CELL_SIZE - padding, 7);
+          ctx.fill();
+
+          if (i === 0) {
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = 'white';
+            const eyeSize = CELL_SIZE / 6;
+            const cx = sx + CELL_SIZE/2;
+            const cy = sy + CELL_SIZE/2;
+            let e1x, e1y, e2x, e2y;
+
+            switch (direction) {
+              case 'right': e1x = cx+5; e1y = cy-5; e2x = cx+5; e2y = cy+5; break;
+              case 'left':  e1x = cx-5; e1y = cy-5; e2x = cx-5; e2y = cy+5; break;
+              case 'up':    e1x = cx-5; e1y = cy-5; e2x = cx+5; e2y = cy-5; break;
+              default:      e1x = cx-5; e1y = cy+5; e2x = cx+5; e2y = cy+5;
+            }
+
+            [ [e1x,e1y], [e2x,e2y] ].forEach(([ex, ey]) => {
+              ctx.beginPath();
+              ctx.arc(ex, ey, eyeSize, 0, 2*Math.PI);
+              ctx.fill();
+              ctx.fillStyle = '#111';
+              ctx.beginPath();
+              ctx.arc(ex, ey, eyeSize/2.2, 0, 2*Math.PI);
+              ctx.fill();
+              ctx.fillStyle = 'white';
+            });
+          }
+        }
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = 'transparent';
+      }
+
+      if (reverseControlsActive && gameActive && !gamePaused) {
+        ctx.fillStyle = 'rgba(255,0,0,0.7)';
+        ctx.font = 'bold 16px "Segoe UI"';
+        ctx.textAlign = 'center';
+        ctx.fillText('🔄 REVERSED', canvas.width/2, 30);
+      }
+    }
+
+    // Полифилл roundRect
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        if (typeof r === 'number') r = { tl: r, tr: r, br: r, bl: r };
+        this.beginPath();
+        this.moveTo(x + r.tl, y);
+        this.lineTo(x + w - r.tr, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r.tr);
+        this.lineTo(x + w, y + h - r.br);
+        this.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
+        this.lineTo(x + r.bl, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r.bl);
+        this.lineTo(x, y + r.tl);
+        this.quadraticCurveTo(x, y, x + r.tl, y);
+        this.closePath();
+        return this;
+      };
+    }
+
+    function changeDirection(newDir) {
+      if (!gameActive || gamePaused) return;
+      const effectiveDir = getEffectiveDirection(newDir);
+      if (oppositeDirs[effectiveDir] === direction) return;
+      nextDirection = effectiveDir;
+    }
+
+    function onKeyDown(e) {
+      const key = e.key;
+      if (key.startsWith('Arrow')) e.preventDefault();
+
+      if (key.length === 1 && key.match(/[a-zA-Z]/)) {
+        handleSecretCode(key);
+      }
+
+      if (key === 'Escape') {
+        if (gameActive) {
+          if (!gamePaused) togglePause();
+          else {
+            endGame();
+            showScreen('main');
+          }
+        }
+        return;
+      }
+
+      if (!gameActive || gamePaused) {
+        if (key === ' ' || key === 'Space') {
+          e.preventDefault();
+          if (gameActive) togglePause();
+        }
+        return;
+      }
+
+      switch (key) {
+        case 'ArrowRight': changeDirection('right'); break;
+        case 'ArrowLeft': changeDirection('left'); break;
+        case 'ArrowUp': changeDirection('up'); break;
+        case 'ArrowDown': changeDirection('down'); break;
+        case ' ':
+        case 'Space':
+          e.preventDefault();
+          togglePause();
+          break;
+      }
+    }
+
+    document.querySelectorAll('.arrow-btn[data-dir]').forEach(btn => {
+      const handler = () => {
+        const dir = btn.getAttribute('data-dir');
+        if (dir) changeDirection(dir);
+      };
+      btn.addEventListener('click', handler);
+      btn.addEventListener('touchstart', (e) => { e.preventDefault(); handler(); });
+    });
+
+    window.addEventListener('keydown', onKeyDown);
+    canvas.addEventListener('touchstart', (e) => e.preventDefault());
+
+    // ----- ИНИЦИАЛИЗАЦИЯ -----
+    function init() {
+      loadGuestData();
+      showScreen('main');
+      updateAllCoinsDisplay();
+      updateDemonButton();
+      updateDemonLevelButton();
+      updateUIForLoggedOutUser();
+      setLanguage(currentLanguage);
+      
+      // Check for saved user session
+      try {
+        const savedSession = localStorage.getItem('snakeEvolutionSession');
+        if (savedSession) {
+          const session = JSON.parse(savedSession);
+          const users = getUsersDB();
+          const user = users[session.username.toLowerCase()];
+          if (user && user.passwordHash === session.passwordHash) {
+            login(user);
+          } else {
+            localStorage.removeItem('snakeEvolutionSession');
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Save session on login
+    const originalLogin = login;
+    login = function(userData) {
+      originalLogin(userData);
+      try {
+        localStorage.setItem('snakeEvolutionSession', JSON.stringify({
+          username: userData.username,
+          passwordHash: userData.passwordHash
+        }));
+      } catch (e) {}
+    };
+
+    // Clear session on logout
+    const originalLogout = logout;
+    logout = function() {
+      originalLogout();
+      try {
+        localStorage.removeItem('snakeEvolutionSession');
+      } catch (e) {}
+    };
+
+    init();
+  })();
+</script>
+</body>
+</html>
